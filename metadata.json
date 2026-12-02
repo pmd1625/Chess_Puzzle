@@ -1,0 +1,6 @@
+{
+  "name": "Chess Quest",
+  "description": "A strategic fantasy chess puzzle adventure where you checkmate the enemy King within limited moves.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

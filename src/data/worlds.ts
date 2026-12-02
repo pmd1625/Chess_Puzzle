@@ -1,0 +1,88 @@
+import type { WorldDefinition } from '../types/game';
+
+export const MENU_BACKDROP_URL = '/src/assets/images/menu_kingdom_backdrop_1796131283777.jpg';
+
+export const WORLDS: WorldDefinition[] = [
+  {
+    id: 'green-kingdom',
+    order: 1,
+    name: 'Green Kingdom',
+    subtitle: 'Emerald Canopy & Woodland Keep',
+    levelRange: [1, 20],
+    bossName: 'Forest Guardian',
+    bossTitle: 'Warden of the Ancient Oaks',
+    bossPortraitUrl: '/src/assets/images/boss_forest_guardian_1796131284613.jpg',
+    bannerUrl: '/src/assets/images/world_green_kingdom_1796131283322.jpg',
+    themeAccent: '#10b981',
+    themeBgGradient: 'from-emerald-950 via-[#0d1f18] to-[#08120e]',
+    requiredStarsToUnlock: 0,
+    isImplemented: true,
+    description:
+      'Sunlit cobblestone paths wind through mossy groves toward the Forest Citadel. Master direct checkmate tactics to earn the Guardian’s respect.',
+  },
+  {
+    id: 'frozen-castle',
+    order: 2,
+    name: 'Frozen Castle',
+    subtitle: 'Glacial Spires & Aurora Moat',
+    levelRange: [21, 40],
+    bossName: 'Ice Queen',
+    bossTitle: 'Sovereign of Eternal Frost',
+    bossPortraitUrl: '/src/assets/images/boss_ice_queen_1796213036776.jpg',
+    bannerUrl: '/src/assets/images/world_frozen_castle_1796131282817.jpg',
+    themeAccent: '#38bdf8',
+    themeBgGradient: 'from-sky-950 via-slate-900 to-slate-950',
+    requiredStarsToUnlock: 30,
+    isImplemented: false,
+    description:
+      'A sapphire citadel locked in winter aurora light. Unlocks in a future chapter after conquering the Green Kingdom.',
+  },
+  {
+    id: 'lost-desert',
+    order: 3,
+    name: 'Lost Desert',
+    subtitle: 'Sandstone Ruins & Sun Portals',
+    levelRange: [41, 60],
+    bossName: 'Sand King',
+    bossTitle: 'Keeper of the Golden Obelisks',
+    bossPortraitUrl: '/src/assets/images/boss_sand_king_1796214002510.jpg',
+    bannerUrl: '/src/assets/images/world_lost_desert_1796131283614.jpg',
+    themeAccent: '#f59e0b',
+    themeBgGradient: 'from-amber-950 via-stone-900 to-stone-950',
+    requiredStarsToUnlock: 60,
+    isImplemented: false,
+    description:
+      'Ancient temples buried beneath sunlit dunes, guarded by arcane turquoise obelisks. Coming in a future update.',
+  },
+  {
+    id: 'shadow-realm',
+    order: 4,
+    name: 'Shadow Realm',
+    subtitle: 'Obsidian Causeway & Rune Seals',
+    levelRange: [61, 80],
+    bossName: 'Shadow Master',
+    bossTitle: 'Architect of the Twilight Veil',
+    bannerUrl: '/src/assets/images/world_shadow_realm_1796131284314.jpg',
+    themeAccent: '#a855f7',
+    themeBgGradient: 'from-purple-950 via-slate-950 to-black',
+    requiredStarsToUnlock: 95,
+    isImplemented: false,
+    description:
+      'A basalt fortress veiled in twilight mist and violet seals. Coming in a future update.',
+  },
+  {
+    id: 'grandmaster-kingdom',
+    order: 5,
+    name: 'Grandmaster Kingdom',
+    subtitle: 'The Royal Crown Citadel',
+    levelRange: [81, 100],
+    bossName: 'Final Grandmaster',
+    bossTitle: 'Supreme Tactician of the Realm',
+    themeAccent: '#eab308',
+    themeBgGradient: 'from-yellow-950 via-stone-950 to-black',
+    requiredStarsToUnlock: 130,
+    isImplemented: false,
+    description:
+      'The legendary golden citadel where the Final Grandmaster awaits. Coming in a future update.',
+  },
+];
