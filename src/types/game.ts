@@ -9,7 +9,14 @@ export type WorldId =
 
 export type AIDifficulty = 'easy' | 'smart' | 'hard';
 
-export type ScreenRoute = 'menu' | 'world-map' | 'puzzle' | 'boss-battle';
+export type ScreenRoute =
+  | 'menu'
+  | 'world-map'
+  | 'puzzle'
+  | 'boss-battle'
+  | 'merge-map'
+  | 'merge-play'
+  | 'survival';
 
 export type EnvironmentMechanicType =
   | 'stone_wall'
@@ -105,6 +112,7 @@ export interface BossBattleDefinition {
   bossTitle: string;
   bossPortraitUrl?: string;
   visualTheme?: 'forest' | 'frost' | 'sand' | 'obsidian';
+  frostAccent?: 'sentinel' | 'archmage' | 'valkyrie' | 'empress';
   completesWorld?: boolean;
   totalTimeSeconds: number;
   wrongMovePenaltySeconds: number;

@@ -38,6 +38,7 @@ import type {
   TurnSnapshot,
 } from '../types/game';
 import { ChessBoard } from './ChessBoard';
+import { FrostAtmosphere } from './FrostAtmosphere';
 
 type BossPhase =
   | 'playing'
@@ -129,6 +130,7 @@ export const BossBattleScreen: React.FC<BossBattleScreenProps> = ({
 }) => {
   const theme = boss.visualTheme ?? 'forest';
   const isFrost = theme === 'frost';
+  const isFrozenCastleBoss = isFrost && boss.worldId === 'frozen-castle';
   const isSand = theme === 'sand';
   const isObsidian = theme === 'obsidian';
   const totalPuzzles = boss.puzzles.length;
@@ -708,7 +710,7 @@ export const BossBattleScreen: React.FC<BossBattleScreenProps> = ({
   return (
     <div
       key={screenShakeKey > 0 ? `arena-shake-${screenShakeKey}` : 'arena-steady'}
-      className={`min-h-[100dvh] w-full overflow-x-hidden text-slate-100 flex flex-col ${
+      className={`relative min-h-[100dvh] w-full overflow-x-hidden text-slate-100 flex flex-col ${
         isFrost
           ? 'bg-gradient-to-b from-[#0b1f33] via-[#071422] to-[#040a12]'
           : isSand
@@ -718,6 +720,9 @@ export const BossBattleScreen: React.FC<BossBattleScreenProps> = ({
           : 'bg-gradient-to-b from-[#0e221a] via-[#08130f] to-[#050b09]'
       } ${screenShakeKey > 0 ? 'animate-boss-shake' : ''}`}
     >
+      {isFrozenCastleBoss && (
+        <FrostAtmosphere variant="boss" animationsEnabled={settings.animationsEnabled} />
+      )}
       {/* Top Boss Battle Bar: Pause, Boss HP (5 segments), Unified 90s Timer */}
       <header
         className={`sticky top-0 z-30 pt-safe px-safe backdrop-blur-md border-b ${
@@ -766,7 +771,7 @@ export const BossBattleScreen: React.FC<BossBattleScreenProps> = ({
           >
             <div className="relative w-10 h-10 sm:w-11 sm:h-11 shrink-0">
               <div
-                className={`w-full h-full rounded-xl overflow-hidden border ${
+                className={`relative w-full h-full rounded-xl overflow-hidden border ${
                   isFrost
                     ? 'bg-[#071422]'
                     : isSand
@@ -830,6 +835,13 @@ export const BossBattleScreen: React.FC<BossBattleScreenProps> = ({
                       <Crown className="w-5 h-5" />
                     )}
                   </div>
+                )}
+
+                {isFrost && (bossHitEffect === 'hit' || bossHitEffect === 'shatter') && (
+                  <div
+                    aria-hidden="true"
+                    className="pointer-events-none absolute inset-0 rounded-xl border-2 border-cyan-200/90 bg-[linear-gradient(135deg,rgba(224,242,254,0.42)_0%,transparent_42%,rgba(56,189,248,0.38)_50%,transparent_58%,rgba(186,230,253,0.42)_100%)] animate-frost-crack"
+                  />
                 )}
               </div>
 
@@ -1015,7 +1027,7 @@ export const BossBattleScreen: React.FC<BossBattleScreenProps> = ({
       </header>
 
       {/* Main Playable Boss Arena */}
-      <main className="relative flex-1 max-w-6xl w-full mx-auto px-2.5 sm:px-6 px-safe py-2.5 sm:py-5 grid grid-cols-1 landscape:grid-cols-12 lg:grid-cols-12 gap-3 sm:gap-4 lg:gap-7 items-start">
+      <main className="relative z-10 flex-1 max-w-6xl w-full mx-auto px-2.5 sm:px-6 px-safe py-2.5 sm:py-5 grid grid-cols-1 landscape:grid-cols-12 lg:grid-cols-12 gap-3 sm:gap-4 lg:gap-7 items-start">
         {/* Left/Center: Chessboard & Live Boss Status */}
         <div className="relative landscape:col-span-7 lg:col-span-7 flex flex-col items-center gap-2 sm:gap-2.5">
           {/* Puzzle Stage Progress & Step Counter */}
@@ -1245,8 +1257,12 @@ export const BossBattleScreen: React.FC<BossBattleScreenProps> = ({
                         : 'text-emerald-200'
                     }`}
                   >
-                    {isFrost
+                    {boss.id === 'boss-ice-queen'
                       ? 'Ice Queen Crown Shattered!'
+                      : boss.id === 'boss-aurora-empress'
+                      ? 'Empress Borealis Vanquished · Frozen Castle Conquered!'
+                      : isFrost
+                      ? `${boss.bossName} Shattered!`
                       : isSand
                       ? 'Sand King Obelisk Shattered!'
                       : isObsidian
@@ -1411,7 +1427,15 @@ export const BossBattleScreen: React.FC<BossBattleScreenProps> = ({
                   <Swords className="w-4 h-4" />
                 )}
                 <span>
-                  {isFrost
+                  {boss.frostAccent === 'sentinel'
+                    ? 'Ice Bridge Gate · 5 Puzzles'
+                    : boss.frostAccent === 'archmage'
+                    ? 'Crystal Spire · 5 Puzzles'
+                    : boss.frostAccent === 'valkyrie'
+                    ? 'Glacial Battlements · 5 Puzzles'
+                    : boss.frostAccent === 'empress'
+                    ? 'Throne of Borealis · 5 Puzzles'
+                    : isFrost
                     ? 'Frozen Castle · 5 Puzzles'
                     : isSand
                     ? 'Golden Obelisk · 5 Puzzles'
@@ -1748,8 +1772,12 @@ export const BossBattleScreen: React.FC<BossBattleScreenProps> = ({
                   : 'text-amber-100'
               }`}
             >
-              {isFrost
+              {boss.completesWorld && isFrost
+                ? 'CITADEL CONQUERED!'
+                : boss.id === 'boss-ice-queen'
                 ? 'CROWN SHATTERED!'
+                : isFrost
+                ? 'FROST SEAL SHATTERED!'
                 : isSand
                 ? 'OBELISK SHATTERED!'
                 : isObsidian

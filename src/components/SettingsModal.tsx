@@ -44,7 +44,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
       aria-modal="true"
       aria-labelledby="settings-title"
     >
-      <div className="w-full max-w-md max-h-[calc(100dvh-2rem)] overflow-y-auto rounded-3xl border border-emerald-700/40 bg-[#10221b] p-4 sm:p-6 shadow-2xl">
+      <div className="w-full max-w-md max-h-[calc(100dvh-2rem)] overflow-y-auto survival-swipe-y overscroll-contain rounded-3xl border border-emerald-700/40 bg-[#10221b] p-4 sm:p-6 shadow-2xl">
         <div className="flex items-center justify-between gap-3 pb-4 border-b border-emerald-800/45">
           <h2 id="settings-title" className="font-display text-xl font-bold text-amber-100">
             Settings

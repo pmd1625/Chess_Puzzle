@@ -113,6 +113,75 @@ class SoundEngine {
     this.playTone(783.99, 0.22, 'triangle', 0.1, 0.38);
     this.playTone(1046.5, 0.5, 'sine', 0.11, 0.5);
   }
+
+  public playMergeSwap() {
+    this.playTone(340, 0.07, 'sine', 0.055, 0, 480);
+  }
+
+  public playMergeInvalid() {
+    this.playTone(210, 0.11, 'triangle', 0.06, 0, 150);
+  }
+
+  public playMergeMatch(comboStep = 0) {
+    const semitoneFactor = Math.pow(2, Math.min(comboStep, 8) / 12);
+    const base = 440 * semitoneFactor;
+    this.playTone(base, 0.11, 'triangle', 0.08, 0, base * 1.25);
+    this.playTone(base * 1.5, 0.12, 'sine', 0.06, 0.04);
+  }
+
+  public playMergeUpgrade() {
+    this.playTone(523.25, 0.12, 'triangle', 0.085, 0);
+    this.playTone(783.99, 0.16, 'triangle', 0.09, 0.07);
+    this.playTone(1046.5, 0.24, 'sine', 0.09, 0.15);
+  }
+
+  public playMergeSkill() {
+    this.playTone(320, 0.18, 'sawtooth', 0.08, 0, 760);
+    this.playTone(640, 0.22, 'triangle', 0.09, 0.06, 980);
+    this.playTone(1174.66, 0.3, 'sine', 0.09, 0.14);
+  }
+
+  public playAutoShuffle() {
+    this.playTone(392, 0.1, 'sine', 0.06, 0);
+    this.playTone(493.88, 0.1, 'sine', 0.06, 0.08);
+    this.playTone(587.33, 0.15, 'triangle', 0.07, 0.16);
+  }
+
+  public playBoosterRemove() {
+    this.playTone(280, 0.11, 'sawtooth', 0.07, 0, 120);
+    this.playTone(190, 0.12, 'triangle', 0.07, 0.04, 90);
+  }
+
+  public playBoosterPromote() {
+    this.playTone(440, 0.12, 'triangle', 0.08, 0);
+    this.playTone(659.25, 0.14, 'triangle', 0.085, 0.07);
+    this.playTone(880, 0.22, 'sine', 0.09, 0.14);
+  }
+
+  public playBoosterFreeSwap() {
+    this.playTone(360, 0.09, 'sine', 0.065, 0, 560);
+    this.playTone(560, 0.11, 'triangle', 0.065, 0.06, 720);
+  }
+
+  public playSurvivalMarch() {
+    this.playTone(195, 0.08, 'triangle', 0.065, 0, 150);
+  }
+
+  public playSurvivalCombatStart() {
+    this.playTone(240, 0.14, 'sawtooth', 0.075, 0, 360);
+    this.playTone(360, 0.18, 'triangle', 0.085, 0.08, 480);
+  }
+
+  public playSurvivalCaptureOutpost() {
+    this.playTone(392, 0.14, 'triangle', 0.08, 0);
+    this.playTone(523.25, 0.16, 'triangle', 0.085, 0.09);
+    this.playTone(783.99, 0.28, 'sine', 0.095, 0.18);
+  }
+
+  public playSurvivalRecruit() {
+    this.playTone(440, 0.1, 'triangle', 0.07, 0);
+    this.playTone(659.25, 0.16, 'sine', 0.08, 0.07);
+  }
 }
 
 export const soundEngine = new SoundEngine();

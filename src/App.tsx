@@ -2,6 +2,9 @@ import { useEffect, useState } from 'react';
 import { soundEngine } from './audio/soundEngine';
 import { BossBattleScreen } from './components/BossBattleScreen';
 import { ChessCollectionModal } from './components/ChessCollectionModal';
+import { ChessMergeMap } from './components/ChessMergeMap';
+import { ChessMergeScreen } from './components/ChessMergeScreen';
+import { ChessSurvivalScreen } from './components/ChessSurvivalScreen';
 import { MainMenu } from './components/MainMenu';
 import { OfflineIndicator } from './components/OfflineIndicator';
 import { PuzzleGameScreen } from './components/PuzzleGameScreen';
@@ -9,14 +12,28 @@ import { SettingsModal } from './components/SettingsModal';
 import { WorldMap } from './components/WorldMap';
 import { getBossBattleById, getBossBattleForWorld } from './data/bosses';
 import { getLevelById, getNextPlayableLevelId } from './data/levels';
+import { getMergeLevelById } from './data/mergeLevels';
+import {
+  isMergeLevelUnlocked,
+  mergeSaveRepository,
+  recordMergeLevelResult,
+} from './storage/mergeSaveSystem';
 import {
   areLevels6To10Completed,
   areLevels11To15Completed,
   areLevels16To20Completed,
+  areLevels21To25Completed,
+  areLevels26To30Completed,
+  areLevels31To35Completed,
+  areLevels36To40Completed,
+  hasDefeatedAuroraEmpress,
+  hasDefeatedBlizzardValkyrie,
   hasDefeatedBoss1,
   hasDefeatedBoss2,
   hasDefeatedBoss3,
   hasDefeatedBoss4,
+  hasDefeatedCrystalArchmage,
+  hasDefeatedFrostSentinel,
   isLevelUnlockedInSave,
   recordBossVictory,
   recordLevelCompletion,
@@ -24,6 +41,7 @@ import {
   updatePlayerName,
   updatePlayerSettings,
 } from './storage/saveSystem';
+import { survivalSaveRepository } from './storage/survivalSaveSystem';
 import type {
   BossBattleDefinition,
   PlayerSettings,
@@ -32,12 +50,21 @@ import type {
   ScreenRoute,
   WorldId,
 } from './types/game';
+import type { MergeLevelDefinition, MergePieceType, MergeSaveData } from './types/merge';
+import type { SurvivalSaveData } from './types/survival';
 
 export default function App() {
   const [saveData, setSaveData] = useState<SaveData>(() => saveRepository.load());
+  const [mergeSaveData, setMergeSaveData] = useState<MergeSaveData>(() =>
+    mergeSaveRepository.load()
+  );
+  const [survivalSaveData, setSurvivalSaveData] = useState<SurvivalSaveData>(() =>
+    survivalSaveRepository.load()
+  );
   const [route, setRoute] = useState<ScreenRoute>('menu');
   const [selectedWorldId, setSelectedWorldId] = useState<WorldId | null>(null);
   const [activeLevel, setActiveLevel] = useState<PuzzleLevel | null>(null);
+  const [activeMergeLevel, setActiveMergeLevel] = useState<MergeLevelDefinition | null>(null);
   const [activeBossBattle, setActiveBossBattle] = useState<BossBattleDefinition | null>(null);
   const [isCollectionOpen, setIsCollectionOpen] = useState(false);
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
@@ -62,6 +89,10 @@ export default function App() {
   };
 
   const canAdvanceToLevelId = (levelId: number): boolean => {
+    if (levelId >= 36) return hasDefeatedBoss4(saveData) && hasDefeatedBlizzardValkyrie(saveData);
+    if (levelId >= 31) return hasDefeatedBoss4(saveData) && hasDefeatedCrystalArchmage(saveData);
+    if (levelId >= 26) return hasDefeatedBoss4(saveData) && hasDefeatedFrostSentinel(saveData);
+    if (levelId >= 21) return hasDefeatedBoss4(saveData);
     if (levelId >= 16) return hasDefeatedBoss3(saveData);
     if (levelId >= 11) return hasDefeatedBoss2(saveData);
     if (levelId >= 6) return hasDefeatedBoss1(saveData);
@@ -79,7 +110,7 @@ export default function App() {
       setActiveLevel(next);
       setRoute('puzzle');
     } else {
-      setSelectedWorldId('green-kingdom');
+      setSelectedWorldId(next?.worldId ?? activeLevel?.worldId ?? 'green-kingdom');
       setRoute('world-map');
     }
   };
@@ -119,15 +150,57 @@ export default function App() {
     setIsSettingsOpen(false);
   };
 
+  const handleSelectMergeLevel = (level: MergeLevelDefinition) => {
+    if (!isMergeLevelUnlocked(mergeSaveData, level.id)) return;
+    soundEngine.playClick();
+    setActiveMergeLevel(level);
+    setRoute('merge-play');
+  };
+
+  const handleMergeLevelComplete = (result: {
+    levelId: number;
+    won: boolean;
+    score: number;
+    stars: number;
+    matchesTriggered: number;
+    upgradesCreated: number;
+    match5SkillsTriggered: number;
+    collectedByType: Record<MergePieceType, number>;
+  }) => {
+    setMergeSaveData((prev) => recordMergeLevelResult(prev, result));
+  };
+
+  const handleNextMergeLevel = () => {
+    if (!activeMergeLevel) return;
+    const next = getMergeLevelById(activeMergeLevel.id + 1);
+    if (next) {
+      soundEngine.playClick();
+      setActiveMergeLevel(next);
+      setRoute('merge-play');
+    } else {
+      setRoute('merge-map');
+    }
+  };
+
   return (
     <div className="min-h-[100dvh] bg-[#0b1612] text-[#f4efe4]">
       {route === 'menu' && (
         <MainMenu
           saveData={saveData}
+          mergeSaveData={mergeSaveData}
+          survivalSaveData={survivalSaveData}
           onPlay={() => {
             soundEngine.playClick();
             setSelectedWorldId(null);
             setRoute('world-map');
+          }}
+          onPlayMerge={() => {
+            soundEngine.playClick();
+            setRoute('merge-map');
+          }}
+          onPlaySurvival={() => {
+            soundEngine.playClick();
+            setRoute('survival');
           }}
           onOpenCollection={() => {
             soundEngine.playClick();
@@ -136,6 +209,48 @@ export default function App() {
           onOpenSettings={() => {
             soundEngine.playClick();
             setIsSettingsOpen(true);
+          }}
+        />
+      )}
+
+      {route === 'survival' && (
+        <ChessSurvivalScreen
+          saveData={survivalSaveData}
+          onUpdateSaveData={setSurvivalSaveData}
+          onBackToMenu={() => {
+            soundEngine.playClick();
+            setRoute('menu');
+          }}
+        />
+      )}
+
+      {route === 'merge-map' && (
+        <ChessMergeMap
+          saveData={mergeSaveData}
+          onSelectLevel={handleSelectMergeLevel}
+          onBackToMenu={() => {
+            soundEngine.playClick();
+            setRoute('menu');
+          }}
+          onSwitchToQuest={() => {
+            soundEngine.playClick();
+            setSelectedWorldId(null);
+            setRoute('world-map');
+          }}
+        />
+      )}
+
+      {route === 'merge-play' && activeMergeLevel && (
+        <ChessMergeScreen
+          level={activeMergeLevel}
+          settings={saveData.settings}
+          hasNextLevel={Boolean(getMergeLevelById(activeMergeLevel.id + 1))}
+          onUpdateSettings={handleUpdateSettings}
+          onLevelComplete={handleMergeLevelComplete}
+          onNextLevel={handleNextMergeLevel}
+          onExitToMap={() => {
+            soundEngine.playClick();
+            setRoute('merge-map');
           }}
         />
       )}
@@ -174,6 +289,22 @@ export default function App() {
               areLevels16To20Completed(saveData) &&
               !hasDefeatedBoss4(saveData)
             ? { label: 'Next Stage · Boss 4', bossId: 'boss-shadow-sovereign' }
+            : activeLevel.id === 25 &&
+              areLevels21To25Completed(saveData) &&
+              !hasDefeatedFrostSentinel(saveData)
+            ? { label: 'Next Stage · Frost Boss 1', bossId: 'boss-frost-sentinel' }
+            : activeLevel.id === 30 &&
+              areLevels26To30Completed(saveData) &&
+              !hasDefeatedCrystalArchmage(saveData)
+            ? { label: 'Next Stage · Frost Boss 2', bossId: 'boss-crystal-archmage' }
+            : activeLevel.id === 35 &&
+              areLevels31To35Completed(saveData) &&
+              !hasDefeatedBlizzardValkyrie(saveData)
+            ? { label: 'Next Stage · Frost Boss 3', bossId: 'boss-blizzard-valkyrie' }
+            : activeLevel.id === 40 &&
+              areLevels36To40Completed(saveData) &&
+              !hasDefeatedAuroraEmpress(saveData)
+            ? { label: 'Next Stage · Empress Borealis', bossId: 'boss-aurora-empress' }
             : null;
 
         return (
@@ -211,6 +342,14 @@ export default function App() {
             ? 11
             : activeBossBattle.id === 'boss-sand-king'
             ? 16
+            : activeBossBattle.id === 'boss-shadow-sovereign'
+            ? 21
+            : activeBossBattle.id === 'boss-frost-sentinel'
+            ? 26
+            : activeBossBattle.id === 'boss-crystal-archmage'
+            ? 31
+            : activeBossBattle.id === 'boss-blizzard-valkyrie'
+            ? 36
             : null;
         const nextStage =
           nextLevelIdAfterBoss !== null ? getLevelById(nextLevelIdAfterBoss) : undefined;
@@ -223,7 +362,13 @@ export default function App() {
           <BossBattleScreen
             boss={activeBossBattle}
             settings={saveData.settings}
-            nextStageLabel={nextStage ? `Next Stage · Stage ${nextStage.orderInWorld}` : undefined}
+            nextStageLabel={
+              nextStage
+                ? activeBossBattle.id === 'boss-shadow-sovereign'
+                  ? `Enter Frozen Castle · Level ${nextStage.id}`
+                  : `Next Stage · Level ${nextStage.id}`
+                : undefined
+            }
             onAdvanceToNextStage={
               canAdvanceAfterBoss
                 ? () => {

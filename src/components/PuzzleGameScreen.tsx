@@ -9,6 +9,7 @@ import {
   Pause,
   RotateCcw,
   Settings,
+  Snowflake,
   Star,
   Undo2,
 } from 'lucide-react';
@@ -20,6 +21,7 @@ import {
   findKingSquare,
   getLegalMovesForSquare,
   getPositionStatus,
+  isPromotionMove,
 } from '../engine/chessEngine';
 import { selectOpponentMove } from '../engine/opponentAI';
 import {
@@ -37,6 +39,7 @@ import type {
   TurnSnapshot,
 } from '../types/game';
 import { ChessBoard } from './ChessBoard';
+import { FrostAtmosphere } from './FrostAtmosphere';
 
 interface PuzzleGameScreenProps {
   level: PuzzleLevel;
@@ -334,10 +337,18 @@ export const PuzzleGameScreen: React.FC<PuzzleGameScreenProps> = ({
       level.hint.recommendedFrom &&
       level.hint.recommendedTo
     ) {
-      const openingCheck = executeChessMove(
+      const openingPromotion = isPromotionMove(
         fen,
         level.hint.recommendedFrom,
         level.hint.recommendedTo
+      )
+        ? 'q'
+        : undefined;
+      const openingCheck = executeChessMove(
+        fen,
+        level.hint.recommendedFrom,
+        level.hint.recommendedTo,
+        openingPromotion
       );
       if (openingCheck.valid && openingCheck.move) {
         const matchesVerifiedOpening =
@@ -381,11 +392,28 @@ export const PuzzleGameScreen: React.FC<PuzzleGameScreenProps> = ({
   };
 
   const nextPlayableId = getNextPlayableLevelId(level.id);
+  const isFrostWorld = level.worldId === 'frozen-castle';
 
   return (
-    <div className="min-h-[100dvh] w-full overflow-x-hidden bg-gradient-to-b from-[#0d1f18] via-[#091510] to-[#070f0c] text-slate-100 flex flex-col">
+    <div
+      className={`relative min-h-[100dvh] w-full overflow-x-hidden text-slate-100 flex flex-col ${
+        isFrostWorld
+          ? 'bg-gradient-to-b from-[#0b1f33] via-[#071422] to-[#040a12]'
+          : 'bg-gradient-to-b from-[#0d1f18] via-[#091510] to-[#070f0c]'
+      }`}
+    >
+      {isFrostWorld && (
+        <FrostAtmosphere variant="stage" animationsEnabled={settings.animationsEnabled} />
+      )}
+
       {/* Compact Sticky Top HUD */}
-      <header className="sticky top-0 z-30 pt-safe px-safe bg-[#091511]/92 backdrop-blur-md border-b border-emerald-800/40">
+      <header
+        className={`sticky top-0 z-30 pt-safe px-safe backdrop-blur-md border-b ${
+          isFrostWorld
+            ? 'bg-[#071320]/92 border-sky-800/45'
+            : 'bg-[#091511]/92 border-emerald-800/40'
+        }`}
+      >
         <div className="max-w-6xl mx-auto px-3 sm:px-6 h-14 sm:h-16 flex items-center justify-between gap-2.5 sm:gap-4">
           <button
             type="button"
@@ -394,14 +422,24 @@ export const PuzzleGameScreen: React.FC<PuzzleGameScreenProps> = ({
               setIsPaused(true);
             }}
             aria-label="Pause Game"
-            className="min-h-[44px] min-w-[44px] flex items-center justify-center rounded-xl border border-emerald-700/45 bg-[#12261e] text-emerald-100 hover:bg-[#193329] active:scale-[0.97] transition shrink-0"
+            className={`min-h-[44px] min-w-[44px] flex items-center justify-center rounded-xl border active:scale-[0.97] transition shrink-0 ${
+              isFrostWorld
+                ? 'border-sky-700/50 bg-[#10263a] text-sky-100 hover:bg-[#173652]'
+                : 'border-emerald-700/45 bg-[#12261e] text-emerald-100 hover:bg-[#193329]'
+            }`}
           >
             <Pause className="w-4 h-4" />
           </button>
 
           <div className="min-w-0 text-center flex-1">
-            <div className="text-[11px] sm:text-xs text-amber-300 font-medium truncate">
-              Stage {level.orderInWorld} · {level.objectiveLabel}
+            <div
+              className={`text-[11px] sm:text-xs font-medium truncate ${
+                isFrostWorld ? 'text-cyan-300' : 'text-amber-300'
+              }`}
+            >
+              {isFrostWorld
+                ? `Level ${level.id} · Stage ${level.orderInWorld}/20 · ${level.objectiveLabel}`
+                : `Stage ${level.orderInWorld} · ${level.objectiveLabel}`}
             </div>
             <h1 className="font-display text-sm sm:text-base font-bold text-white truncate">
               {level.name}
@@ -412,13 +450,23 @@ export const PuzzleGameScreen: React.FC<PuzzleGameScreenProps> = ({
             className={`shrink-0 rounded-xl border px-2.5 sm:px-3.5 py-1 sm:py-1.5 text-center ${
               remainingMoves <= 1 && status === 'playing'
                 ? 'border-amber-400/70 bg-amber-500/20'
+                : isFrostWorld
+                ? 'border-sky-700/50 bg-[#10263a]'
                 : 'border-emerald-700/45 bg-[#12261e]'
             }`}
           >
-            <div className="text-[9px] sm:text-[10px] text-emerald-200/75 leading-none">
+            <div
+              className={`text-[9px] sm:text-[10px] leading-none ${
+                isFrostWorld ? 'text-sky-200/80' : 'text-emerald-200/75'
+              }`}
+            >
               Moves Left
             </div>
-            <div className="font-mono-nums text-sm sm:text-base font-bold text-amber-300 leading-tight mt-0.5">
+            <div
+              className={`font-mono-nums text-sm sm:text-base font-bold leading-tight mt-0.5 ${
+                isFrostWorld ? 'text-cyan-200' : 'text-amber-300'
+              }`}
+            >
               {remainingMoves}
             </div>
           </div>
@@ -426,7 +474,7 @@ export const PuzzleGameScreen: React.FC<PuzzleGameScreenProps> = ({
       </header>
 
       {/* Main Playable Workspace */}
-      <main className="flex-1 max-w-6xl w-full mx-auto px-2.5 sm:px-6 px-safe py-2.5 sm:py-5 grid grid-cols-1 landscape:grid-cols-12 lg:grid-cols-12 gap-3 sm:gap-4 lg:gap-7 items-start">
+      <main className="relative z-10 flex-1 max-w-6xl w-full mx-auto px-2.5 sm:px-6 px-safe py-2.5 sm:py-5 grid grid-cols-1 landscape:grid-cols-12 lg:grid-cols-12 gap-3 sm:gap-4 lg:gap-7 items-start">
         {/* Left/Center: Chessboard & Turn Banner */}
         <div className="landscape:col-span-7 lg:col-span-7 flex flex-col items-center gap-2 sm:gap-3">
           {/* Turn & Check Status */}
@@ -435,11 +483,15 @@ export const PuzzleGameScreen: React.FC<PuzzleGameScreenProps> = ({
               <span
                 className={`w-3 h-3 rounded-full shrink-0 border ${
                   status === 'ai_thinking'
-                    ? 'bg-slate-800 border-emerald-400'
+                    ? isFrostWorld
+                      ? 'bg-slate-800 border-cyan-400'
+                      : 'bg-slate-800 border-emerald-400'
+                    : isFrostWorld
+                    ? 'bg-sky-100 border-cyan-300'
                     : 'bg-amber-100 border-amber-400'
                 }`}
               />
-              <span className="truncate text-emerald-50">
+              <span className={`truncate ${isFrostWorld ? 'text-sky-50' : 'text-emerald-50'}`}>
                 {status === 'ai_thinking'
                   ? 'Opponent Turn (Black)'
                   : status === 'victory'
@@ -456,7 +508,11 @@ export const PuzzleGameScreen: React.FC<PuzzleGameScreenProps> = ({
               )}
             </div>
 
-            <span className="text-[11px] sm:text-xs text-emerald-200/75 font-mono-nums shrink-0">
+            <span
+              className={`text-[11px] sm:text-xs font-mono-nums shrink-0 ${
+                isFrostWorld ? 'text-sky-200/80' : 'text-emerald-200/75'
+              }`}
+            >
               Used: {playerMovesUsed}/{level.moveLimit}
             </span>
           </div>
@@ -474,16 +530,33 @@ export const PuzzleGameScreen: React.FC<PuzzleGameScreenProps> = ({
             checkedKingSquare={checkedKingSquare}
             isCheckmate={positionStatus.isCheckmate}
             environmentTiles={level.environmentTiles}
+            boardTheme={isFrostWorld ? 'frost' : 'default'}
             onSelectSquare={handleSelectSquare}
             onExecuteMove={handleExecutePlayerMove}
           />
 
           {/* Hint Banner (when active) */}
           {hintHighlight && (
-            <div className="w-full max-w-[min(94vw,calc(100dvh-235px),460px)] landscape:max-w-[min(52vw,calc(100dvh-115px),460px)] lg:max-w-[min(54vw,calc(100dvh-155px),520px)] rounded-xl border border-amber-400/45 bg-amber-500/15 px-3.5 py-2.5 text-xs sm:text-sm text-amber-100 flex items-start gap-2">
-              <Lightbulb className="w-4 h-4 text-amber-300 shrink-0 mt-0.5" />
+            <div
+              className={`w-full max-w-[min(94vw,calc(100dvh-235px),460px)] landscape:max-w-[min(52vw,calc(100dvh-115px),460px)] lg:max-w-[min(54vw,calc(100dvh-155px),520px)] rounded-xl border px-3.5 py-2.5 text-xs sm:text-sm flex items-start gap-2 ${
+                isFrostWorld
+                  ? 'border-cyan-300/45 bg-sky-500/15 text-sky-100'
+                  : 'border-amber-400/45 bg-amber-500/15 text-amber-100'
+              }`}
+            >
+              <Lightbulb
+                className={`w-4 h-4 shrink-0 mt-0.5 ${
+                  isFrostWorld ? 'text-cyan-300' : 'text-amber-300'
+                }`}
+              />
               <div>
-                <span className="font-semibold text-amber-200">{level.hint.title}: </span>
+                <span
+                  className={`font-semibold ${
+                    isFrostWorld ? 'text-cyan-200' : 'text-amber-200'
+                  }`}
+                >
+                  {level.hint.title}:{' '}
+                </span>
                 <span>{hintHighlight.text}</span>
               </div>
             </div>
@@ -495,9 +568,17 @@ export const PuzzleGameScreen: React.FC<PuzzleGameScreenProps> = ({
               type="button"
               onClick={handleHint}
               disabled={status !== 'playing'}
-              className="min-h-[48px] rounded-xl border border-amber-400/35 bg-[#152d24] px-2 text-amber-200 font-semibold text-xs sm:text-sm hover:bg-[#1b3a2e] active:scale-[0.98] disabled:opacity-45 transition flex items-center justify-center gap-1.5"
+              className={`min-h-[48px] rounded-xl border px-2 font-semibold text-xs sm:text-sm active:scale-[0.98] disabled:opacity-45 transition flex items-center justify-center gap-1.5 ${
+                isFrostWorld
+                  ? 'border-cyan-400/40 bg-[#10263a] text-cyan-200 hover:bg-[#163551]'
+                  : 'border-amber-400/35 bg-[#152d24] text-amber-200 hover:bg-[#1b3a2e]'
+              }`}
             >
-              <Lightbulb className="w-4 h-4 text-amber-300 shrink-0" />
+              <Lightbulb
+                className={`w-4 h-4 shrink-0 ${
+                  isFrostWorld ? 'text-cyan-300' : 'text-amber-300'
+                }`}
+              />
               <span>Hint</span>
             </button>
 
@@ -505,18 +586,34 @@ export const PuzzleGameScreen: React.FC<PuzzleGameScreenProps> = ({
               type="button"
               onClick={handleUndo}
               disabled={turnSnapshots.length === 0}
-              className="min-h-[48px] rounded-xl border border-emerald-600/40 bg-[#152d24] px-2 text-emerald-100 font-semibold text-xs sm:text-sm hover:bg-[#1b3a2e] active:scale-[0.98] disabled:opacity-45 transition flex items-center justify-center gap-1.5"
+              className={`min-h-[48px] rounded-xl border px-2 font-semibold text-xs sm:text-sm active:scale-[0.98] disabled:opacity-45 transition flex items-center justify-center gap-1.5 ${
+                isFrostWorld
+                  ? 'border-sky-600/45 bg-[#112a40] text-sky-100 hover:bg-[#173854]'
+                  : 'border-emerald-600/40 bg-[#152d24] text-emerald-100 hover:bg-[#1b3a2e]'
+              }`}
             >
-              <Undo2 className="w-4 h-4 text-emerald-300 shrink-0" />
+              <Undo2
+                className={`w-4 h-4 shrink-0 ${
+                  isFrostWorld ? 'text-sky-300' : 'text-emerald-300'
+                }`}
+              />
               <span>Undo</span>
             </button>
 
             <button
               type="button"
               onClick={handleRestart}
-              className="min-h-[48px] rounded-xl border border-emerald-600/40 bg-[#152d24] px-2 text-emerald-100 font-semibold text-xs sm:text-sm hover:bg-[#1b3a2e] active:scale-[0.98] transition flex items-center justify-center gap-1.5"
+              className={`min-h-[48px] rounded-xl border px-2 font-semibold text-xs sm:text-sm active:scale-[0.98] transition flex items-center justify-center gap-1.5 ${
+                isFrostWorld
+                  ? 'border-sky-600/45 bg-[#112a40] text-sky-100 hover:bg-[#173854]'
+                  : 'border-emerald-600/40 bg-[#152d24] text-emerald-100 hover:bg-[#1b3a2e]'
+              }`}
             >
-              <RotateCcw className="w-4 h-4 text-emerald-300 shrink-0" />
+              <RotateCcw
+                className={`w-4 h-4 shrink-0 ${
+                  isFrostWorld ? 'text-sky-300' : 'text-emerald-300'
+                }`}
+              />
               <span>Restart</span>
             </button>
           </div>
@@ -530,9 +627,17 @@ export const PuzzleGameScreen: React.FC<PuzzleGameScreenProps> = ({
               type="button"
               onClick={handleHint}
               disabled={status !== 'playing'}
-              className="min-h-[48px] rounded-xl border border-amber-400/35 bg-[#152d24] px-2 text-amber-200 font-semibold text-xs sm:text-sm hover:bg-[#1b3a2e] active:scale-[0.98] disabled:opacity-45 transition flex items-center justify-center gap-1.5"
+              className={`min-h-[48px] rounded-xl border px-2 font-semibold text-xs sm:text-sm active:scale-[0.98] disabled:opacity-45 transition flex items-center justify-center gap-1.5 ${
+                isFrostWorld
+                  ? 'border-cyan-400/40 bg-[#10263a] text-cyan-200 hover:bg-[#163551]'
+                  : 'border-amber-400/35 bg-[#152d24] text-amber-200 hover:bg-[#1b3a2e]'
+              }`}
             >
-              <Lightbulb className="w-4 h-4 text-amber-300 shrink-0" />
+              <Lightbulb
+                className={`w-4 h-4 shrink-0 ${
+                  isFrostWorld ? 'text-cyan-300' : 'text-amber-300'
+                }`}
+              />
               <span>Hint</span>
             </button>
 
@@ -540,54 +645,123 @@ export const PuzzleGameScreen: React.FC<PuzzleGameScreenProps> = ({
               type="button"
               onClick={handleUndo}
               disabled={turnSnapshots.length === 0}
-              className="min-h-[48px] rounded-xl border border-emerald-600/40 bg-[#152d24] px-2 text-emerald-100 font-semibold text-xs sm:text-sm hover:bg-[#1b3a2e] active:scale-[0.98] disabled:opacity-45 transition flex items-center justify-center gap-1.5"
+              className={`min-h-[48px] rounded-xl border px-2 font-semibold text-xs sm:text-sm active:scale-[0.98] disabled:opacity-45 transition flex items-center justify-center gap-1.5 ${
+                isFrostWorld
+                  ? 'border-sky-600/45 bg-[#112a40] text-sky-100 hover:bg-[#173854]'
+                  : 'border-emerald-600/40 bg-[#152d24] text-emerald-100 hover:bg-[#1b3a2e]'
+              }`}
             >
-              <Undo2 className="w-4 h-4 text-emerald-300 shrink-0" />
+              <Undo2
+                className={`w-4 h-4 shrink-0 ${
+                  isFrostWorld ? 'text-sky-300' : 'text-emerald-300'
+                }`}
+              />
               <span>Undo</span>
             </button>
 
             <button
               type="button"
               onClick={handleRestart}
-              className="min-h-[48px] rounded-xl border border-emerald-600/40 bg-[#152d24] px-2 text-emerald-100 font-semibold text-xs sm:text-sm hover:bg-[#1b3a2e] active:scale-[0.98] transition flex items-center justify-center gap-1.5"
+              className={`min-h-[48px] rounded-xl border px-2 font-semibold text-xs sm:text-sm active:scale-[0.98] transition flex items-center justify-center gap-1.5 ${
+                isFrostWorld
+                  ? 'border-sky-600/45 bg-[#112a40] text-sky-100 hover:bg-[#173854]'
+                  : 'border-emerald-600/40 bg-[#152d24] text-emerald-100 hover:bg-[#1b3a2e]'
+              }`}
             >
-              <RotateCcw className="w-4 h-4 text-emerald-300 shrink-0" />
+              <RotateCcw
+                className={`w-4 h-4 shrink-0 ${
+                  isFrostWorld ? 'text-sky-300' : 'text-emerald-300'
+                }`}
+              />
               <span>Restart</span>
             </button>
           </div>
 
           {/* Mission Card */}
-          <div className="rounded-2xl border border-emerald-800/45 bg-[#10221b] p-4 sm:p-5 space-y-2.5">
+          <div
+            className={`rounded-2xl border p-4 sm:p-5 space-y-2.5 ${
+              isFrostWorld
+                ? 'border-sky-800/50 bg-[#0d2033]/95'
+                : 'border-emerald-800/45 bg-[#10221b]'
+            }`}
+          >
             <div className="flex items-center justify-between gap-2">
-              <h2 className="font-display text-base sm:text-lg font-bold text-amber-100">
+              <h2
+                className={`font-display text-base sm:text-lg font-bold ${
+                  isFrostWorld ? 'text-sky-100' : 'text-amber-100'
+                }`}
+              >
                 Mission Brief
               </h2>
-              <span className="text-xs text-emerald-300 font-medium">{level.difficultyLabel}</span>
+              <span
+                className={`text-xs font-medium ${
+                  isFrostWorld ? 'text-cyan-300' : 'text-emerald-300'
+                }`}
+              >
+                {level.difficultyLabel}
+              </span>
             </div>
-            <p className="text-xs sm:text-sm text-emerald-100/80 leading-relaxed">
+            <p
+              className={`text-xs sm:text-sm leading-relaxed ${
+                isFrostWorld ? 'text-sky-100/80' : 'text-emerald-100/80'
+              }`}
+            >
               {level.missionDescription}
             </p>
-            <div className="pt-2 border-t border-emerald-800/40 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-emerald-200/75">
+            <div
+              className={`pt-2 border-t flex flex-wrap items-center gap-x-4 gap-y-1 text-xs ${
+                isFrostWorld
+                  ? 'border-sky-800/45 text-sky-200/80'
+                  : 'border-emerald-800/40 text-emerald-200/75'
+              }`}
+            >
               <span>
                 Objective: <strong className="text-white">{level.objectiveLabel}</strong>
               </span>
               <span>
-                Hints Used: <strong className="text-amber-300 font-mono-nums">{hintsUsed}</strong>
+                Hints Used:{' '}
+                <strong
+                  className={`font-mono-nums ${
+                    isFrostWorld ? 'text-cyan-300' : 'text-amber-300'
+                  }`}
+                >
+                  {hintsUsed}
+                </strong>
               </span>
             </div>
           </div>
 
           {/* Move History */}
-          <div className="rounded-2xl border border-emerald-800/45 bg-[#10221b] p-4 sm:p-5">
+          <div
+            className={`rounded-2xl border p-4 sm:p-5 ${
+              isFrostWorld
+                ? 'border-sky-800/50 bg-[#0d2033]/95'
+                : 'border-emerald-800/45 bg-[#10221b]'
+            }`}
+          >
             <div className="flex items-center justify-between gap-2 mb-3">
-              <h3 className="font-display text-base font-bold text-amber-100">Move Log</h3>
-              <span className="text-xs text-emerald-200/65 font-mono-nums">
+              <h3
+                className={`font-display text-base font-bold ${
+                  isFrostWorld ? 'text-sky-100' : 'text-amber-100'
+                }`}
+              >
+                Move Log
+              </h3>
+              <span
+                className={`text-xs font-mono-nums ${
+                  isFrostWorld ? 'text-sky-200/65' : 'text-emerald-200/65'
+                }`}
+              >
                 {moveHistory.length} ply
               </span>
             </div>
 
             {moveHistory.length === 0 ? (
-              <p className="text-xs text-emerald-200/65">
+              <p
+                className={`text-xs ${
+                  isFrostWorld ? 'text-sky-200/70' : 'text-emerald-200/65'
+                }`}
+              >
                 Tap or swipe a White piece to begin your tactical assault.
               </p>
             ) : (
@@ -598,13 +772,29 @@ export const PuzzleGameScreen: React.FC<PuzzleGameScreenProps> = ({
                   return (
                     <div
                       key={idx}
-                      className="grid grid-cols-12 items-center text-xs font-mono-nums py-1 border-b border-emerald-900/40 last:border-0"
+                      className={`grid grid-cols-12 items-center text-xs font-mono-nums py-1 border-b last:border-0 ${
+                        isFrostWorld ? 'border-sky-900/45' : 'border-emerald-900/40'
+                      }`}
                     >
-                      <span className="col-span-2 text-emerald-300/65">{idx + 1}.</span>
-                      <span className="col-span-5 font-semibold text-amber-100">
+                      <span
+                        className={`col-span-2 ${
+                          isFrostWorld ? 'text-sky-300/65' : 'text-emerald-300/65'
+                        }`}
+                      >
+                        {idx + 1}.
+                      </span>
+                      <span
+                        className={`col-span-5 font-semibold ${
+                          isFrostWorld ? 'text-sky-100' : 'text-amber-100'
+                        }`}
+                      >
                         {whiteMove?.san}
                       </span>
-                      <span className="col-span-5 text-emerald-200/80">
+                      <span
+                        className={`col-span-5 ${
+                          isFrostWorld ? 'text-sky-200/80' : 'text-emerald-200/80'
+                        }`}
+                      >
                         {blackMove ? blackMove.san : '—'}
                       </span>
                     </div>
@@ -624,15 +814,38 @@ export const PuzzleGameScreen: React.FC<PuzzleGameScreenProps> = ({
           aria-modal="true"
           aria-labelledby="victory-title"
         >
-          <div className="w-full max-w-sm max-h-[calc(100dvh-2rem)] overflow-y-auto rounded-3xl border border-amber-400/50 bg-gradient-to-b from-[#163125] to-[#0e1e17] p-5 sm:p-6 shadow-2xl text-center">
-            <div className="w-14 h-14 mx-auto rounded-2xl bg-amber-400/20 border border-amber-400/40 flex items-center justify-center text-amber-300 mb-3">
-              <Crown className="w-7 h-7" />
+          <div
+            className={`w-full max-w-sm max-h-[calc(100dvh-2rem)] overflow-y-auto rounded-3xl border p-5 sm:p-6 shadow-2xl text-center ${
+              isFrostWorld
+                ? 'border-cyan-300/55 bg-gradient-to-b from-[#12304a] to-[#081624]'
+                : 'border-amber-400/50 bg-gradient-to-b from-[#163125] to-[#0e1e17]'
+            }`}
+          >
+            <div
+              className={`w-14 h-14 mx-auto rounded-2xl border flex items-center justify-center mb-3 ${
+                isFrostWorld
+                  ? 'bg-sky-400/20 border-cyan-300/45 text-cyan-200 shadow-[0_0_24px_rgba(56,189,248,0.28)]'
+                  : 'bg-amber-400/20 border-amber-400/40 text-amber-300'
+              }`}
+            >
+              {isFrostWorld ? <Snowflake className="w-7 h-7" /> : <Crown className="w-7 h-7" />}
             </div>
 
-            <div className="text-xs font-semibold tracking-wider text-emerald-300 uppercase">
-              Stage {level.orderInWorld} Complete
+            <div
+              className={`text-xs font-semibold tracking-wider uppercase ${
+                isFrostWorld ? 'text-cyan-300' : 'text-emerald-300'
+              }`}
+            >
+              {isFrostWorld
+                ? `Level ${level.id} Complete`
+                : `Stage ${level.orderInWorld} Complete`}
             </div>
-            <h2 id="victory-title" className="font-display text-3xl font-extrabold text-amber-100 mt-1">
+            <h2
+              id="victory-title"
+              className={`font-display text-3xl font-extrabold mt-1 ${
+                isFrostWorld ? 'text-sky-100' : 'text-amber-100'
+              }`}
+            >
               CHECKMATE!
             </h2>
 
@@ -643,22 +856,38 @@ export const PuzzleGameScreen: React.FC<PuzzleGameScreenProps> = ({
                   className={`w-9 h-9 transition-transform ${
                     starIndex <= earnedStars
                       ? 'fill-amber-400 text-amber-400 scale-110'
+                      : isFrostWorld
+                      ? 'text-sky-900'
                       : 'text-emerald-800'
                   }`}
                 />
               ))}
             </div>
 
-            <div className="mt-5 rounded-xl border border-emerald-800/50 bg-[#0c1a14] p-3.5 grid grid-cols-2 gap-3 text-xs">
+            <div
+              className={`mt-5 rounded-xl border p-3.5 grid grid-cols-2 gap-3 text-xs ${
+                isFrostWorld
+                  ? 'border-sky-800/55 bg-[#081523]'
+                  : 'border-emerald-800/50 bg-[#0c1a14]'
+              }`}
+            >
               <div>
-                <div className="text-emerald-200/70">Moves Used</div>
+                <div className={isFrostWorld ? 'text-sky-200/70' : 'text-emerald-200/70'}>
+                  Moves Used
+                </div>
                 <div className="font-mono-nums text-base font-bold text-white mt-0.5">
                   {playerMovesUsed} / {level.moveLimit}
                 </div>
               </div>
               <div>
-                <div className="text-emerald-200/70">Hints Used</div>
-                <div className="font-mono-nums text-base font-bold text-amber-300 mt-0.5">
+                <div className={isFrostWorld ? 'text-sky-200/70' : 'text-emerald-200/70'}>
+                  Hints Used
+                </div>
+                <div
+                  className={`font-mono-nums text-base font-bold mt-0.5 ${
+                    isFrostWorld ? 'text-cyan-300' : 'text-amber-300'
+                  }`}
+                >
                   {hintsUsed}
                 </div>
               </div>
@@ -669,7 +898,11 @@ export const PuzzleGameScreen: React.FC<PuzzleGameScreenProps> = ({
                 <button
                   type="button"
                   onClick={() => onSelectNextLevel(nextPlayableId)}
-                  className="w-full min-h-[50px] rounded-xl bg-amber-400 text-slate-950 font-display font-bold text-sm tracking-wide hover:bg-amber-300 transition flex items-center justify-center gap-2"
+                  className={`w-full min-h-[50px] rounded-xl font-display font-bold text-sm tracking-wide transition flex items-center justify-center gap-2 ${
+                    isFrostWorld
+                      ? 'bg-cyan-300 text-slate-950 hover:bg-cyan-200'
+                      : 'bg-amber-400 text-slate-950 hover:bg-amber-300'
+                  }`}
                 >
                   <span>Next Level</span>
                   <ArrowRight className="w-4 h-4" />
@@ -681,7 +914,11 @@ export const PuzzleGameScreen: React.FC<PuzzleGameScreenProps> = ({
                     soundEngine.playClick();
                     onAdvanceToNextBoss();
                   }}
-                  className="w-full min-h-[50px] rounded-xl bg-amber-400 text-slate-950 font-display font-bold text-sm tracking-wide hover:bg-amber-300 transition flex items-center justify-center gap-2"
+                  className={`w-full min-h-[50px] rounded-xl font-display font-bold text-sm tracking-wide transition flex items-center justify-center gap-2 ${
+                    isFrostWorld
+                      ? 'bg-cyan-300 text-slate-950 hover:bg-cyan-200'
+                      : 'bg-amber-400 text-slate-950 hover:bg-amber-300'
+                  }`}
                 >
                   <span>{nextBossLabel ?? 'Next Stage'}</span>
                   <ArrowRight className="w-4 h-4" />
@@ -692,7 +929,11 @@ export const PuzzleGameScreen: React.FC<PuzzleGameScreenProps> = ({
                 <button
                   type="button"
                   onClick={handleRestart}
-                  className="min-h-[46px] rounded-xl border border-emerald-600/45 bg-[#152d24] text-sm font-semibold text-emerald-100 hover:bg-[#1c3b2f] transition flex items-center justify-center gap-1.5"
+                  className={`min-h-[46px] rounded-xl border text-sm font-semibold transition flex items-center justify-center gap-1.5 ${
+                    isFrostWorld
+                      ? 'border-sky-500/45 bg-[#12314a] text-sky-100 hover:bg-[#194060]'
+                      : 'border-emerald-600/45 bg-[#152d24] text-emerald-100 hover:bg-[#1c3b2f]'
+                  }`}
                 >
                   <RotateCcw className="w-4 h-4" />
                   <span>Retry</span>
@@ -700,7 +941,11 @@ export const PuzzleGameScreen: React.FC<PuzzleGameScreenProps> = ({
                 <button
                   type="button"
                   onClick={onExitToWorldMap}
-                  className="min-h-[46px] rounded-xl border border-emerald-600/45 bg-[#152d24] text-sm font-semibold text-emerald-100 hover:bg-[#1c3b2f] transition flex items-center justify-center gap-1.5"
+                  className={`min-h-[46px] rounded-xl border text-sm font-semibold transition flex items-center justify-center gap-1.5 ${
+                    isFrostWorld
+                      ? 'border-sky-500/45 bg-[#12314a] text-sky-100 hover:bg-[#194060]'
+                      : 'border-emerald-600/45 bg-[#152d24] text-emerald-100 hover:bg-[#1c3b2f]'
+                  }`}
                 >
                   <MapIcon className="w-4 h-4" />
                   <span>World Map</span>
@@ -775,26 +1020,51 @@ export const PuzzleGameScreen: React.FC<PuzzleGameScreenProps> = ({
           aria-modal="true"
           aria-labelledby="pause-title"
         >
-          <div className="w-full max-w-xs max-h-[calc(100dvh-2rem)] overflow-y-auto rounded-3xl border border-emerald-700/45 bg-[#10221b] p-5 sm:p-6 shadow-2xl text-center">
-            <h2 id="pause-title" className="font-display text-2xl font-bold text-amber-100">
+          <div
+            className={`w-full max-w-xs max-h-[calc(100dvh-2rem)] overflow-y-auto rounded-3xl border p-5 sm:p-6 shadow-2xl text-center ${
+              isFrostWorld
+                ? 'border-sky-600/45 bg-[#0c2135]'
+                : 'border-emerald-700/45 bg-[#10221b]'
+            }`}
+          >
+            <h2
+              id="pause-title"
+              className={`font-display text-2xl font-bold ${
+                isFrostWorld ? 'text-sky-100' : 'text-amber-100'
+              }`}
+            >
               Paused
             </h2>
-            <p className="text-xs text-emerald-200/75 mt-1">
-              Stage {level.orderInWorld} · {level.name}
+            <p
+              className={`text-xs mt-1 ${
+                isFrostWorld ? 'text-sky-200/75' : 'text-emerald-200/75'
+              }`}
+            >
+              {isFrostWorld
+                ? `Level ${level.id} · ${level.name}`
+                : `Stage ${level.orderInWorld} · ${level.name}`}
             </p>
 
             <div className="mt-5 space-y-2.5">
               <button
                 type="button"
                 onClick={() => setIsPaused(false)}
-                className="w-full min-h-[48px] rounded-xl bg-amber-400 text-slate-950 font-display font-bold text-sm tracking-wide hover:bg-amber-300 transition"
+                className={`w-full min-h-[48px] rounded-xl font-display font-bold text-sm tracking-wide transition ${
+                  isFrostWorld
+                    ? 'bg-cyan-300 text-slate-950 hover:bg-cyan-200'
+                    : 'bg-amber-400 text-slate-950 hover:bg-amber-300'
+                }`}
               >
                 Resume
               </button>
               <button
                 type="button"
                 onClick={handleRestart}
-                className="w-full min-h-[46px] rounded-xl border border-emerald-700/45 bg-[#152d24] text-sm font-semibold text-emerald-100 hover:bg-[#1c3b2f] transition flex items-center justify-center gap-2"
+                className={`w-full min-h-[46px] rounded-xl border text-sm font-semibold transition flex items-center justify-center gap-2 ${
+                  isFrostWorld
+                    ? 'border-sky-600/45 bg-[#112a40] text-sky-100 hover:bg-[#173854]'
+                    : 'border-emerald-700/45 bg-[#152d24] text-emerald-100 hover:bg-[#1c3b2f]'
+                }`}
               >
                 <RotateCcw className="w-4 h-4" />
                 <span>Restart</span>
@@ -805,7 +1075,11 @@ export const PuzzleGameScreen: React.FC<PuzzleGameScreenProps> = ({
                   setIsPaused(false);
                   onOpenSettings();
                 }}
-                className="w-full min-h-[46px] rounded-xl border border-emerald-700/45 bg-[#152d24] text-sm font-semibold text-emerald-100 hover:bg-[#1c3b2f] transition flex items-center justify-center gap-2"
+                className={`w-full min-h-[46px] rounded-xl border text-sm font-semibold transition flex items-center justify-center gap-2 ${
+                  isFrostWorld
+                    ? 'border-sky-600/45 bg-[#112a40] text-sky-100 hover:bg-[#173854]'
+                    : 'border-emerald-700/45 bg-[#152d24] text-emerald-100 hover:bg-[#1c3b2f]'
+                }`}
               >
                 <Settings className="w-4 h-4" />
                 <span>Settings</span>
@@ -813,7 +1087,11 @@ export const PuzzleGameScreen: React.FC<PuzzleGameScreenProps> = ({
               <button
                 type="button"
                 onClick={onExitToWorldMap}
-                className="w-full min-h-[46px] rounded-xl border border-emerald-700/45 bg-[#152d24] text-sm font-semibold text-emerald-100 hover:bg-[#1c3b2f] transition flex items-center justify-center gap-2"
+                className={`w-full min-h-[46px] rounded-xl border text-sm font-semibold transition flex items-center justify-center gap-2 ${
+                  isFrostWorld
+                    ? 'border-sky-600/45 bg-[#112a40] text-sky-100 hover:bg-[#173854]'
+                    : 'border-emerald-700/45 bg-[#152d24] text-emerald-100 hover:bg-[#1c3b2f]'
+                }`}
               >
                 <MapIcon className="w-4 h-4" />
                 <span>Back to Map</span>

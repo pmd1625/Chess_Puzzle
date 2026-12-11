@@ -21,6 +21,27 @@
   [role="button"] {
     touch-action: manipulation;
   }
+
+  .chess-quest-swipe-scroll,
+  .chess-quest-swipe-scroll button,
+  .chess-quest-swipe-scroll [role="button"] {
+    touch-action: pan-y;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .survival-swipe-y,
+  .survival-swipe-y button,
+  .survival-swipe-y [role="button"] {
+    touch-action: pan-y;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .survival-swipe-x,
+  .survival-swipe-x button,
+  .survival-swipe-x [role="button"] {
+    touch-action: pan-x;
+    -webkit-overflow-scrolling: touch;
+  }
 }
 
 .font-display {
@@ -351,6 +372,360 @@
 
 .animate-boss-obsidian-vanish {
   animation: boss-obsidian-portrait-shatter 1.55s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes frost-snow-fall {
+  0% {
+    transform: translate3d(0, -10vh, 0);
+  }
+  50% {
+    transform: translate3d(14px, 50vh, 0);
+  }
+  100% {
+    transform: translate3d(-10px, 108vh, 0);
+  }
+}
+
+@keyframes frost-aurora-pulse {
+  0%,
+  100% {
+    opacity: 0.72;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    opacity: 1;
+    transform: translate3d(0, 6px, 0) scale(1.03);
+  }
+}
+
+@keyframes frost-mist-drift {
+  0%,
+  100% {
+    opacity: 0.65;
+    transform: translate3d(-1.5%, 0, 0);
+  }
+  50% {
+    opacity: 0.95;
+    transform: translate3d(1.5%, -4px, 0);
+  }
+}
+
+@keyframes frost-ice-crack-flash {
+  0% {
+    opacity: 0;
+    transform: scale(0.92);
+  }
+  25% {
+    opacity: 0.95;
+    transform: scale(1.03);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.08);
+  }
+}
+
+.animate-frost-snow {
+  animation: frost-snow-fall 12s linear infinite;
+}
+
+.animate-frost-aurora {
+  animation: frost-aurora-pulse 7s ease-in-out infinite;
+}
+
+.animate-frost-mist {
+  animation: frost-mist-drift 9s ease-in-out infinite;
+}
+
+.animate-frost-crack {
+  animation: frost-ice-crack-flash 0.75s ease-out forwards;
+}
+
+@keyframes merge-invalid-shake {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+  25% {
+    transform: translate3d(-5px, 0, 0);
+  }
+  50% {
+    transform: translate3d(5px, 0, 0);
+  }
+  75% {
+    transform: translate3d(-3px, 0, 0);
+  }
+}
+
+@keyframes merge-tile-pop {
+  0% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  45% {
+    opacity: 1;
+    transform: scale(1.16);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(0.3);
+  }
+}
+
+@keyframes merge-upgrade-forge {
+  0% {
+    opacity: 0.25;
+    transform: scale(0.55) rotate(-8deg);
+  }
+  60% {
+    opacity: 1;
+    transform: scale(1.18) rotate(3deg);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) rotate(0deg);
+  }
+}
+
+@keyframes merge-drop-in {
+  0% {
+    opacity: 0.75;
+    transform: translate3d(0, calc(var(--drop-rows, 1) * -100%), 0);
+  }
+  82% {
+    opacity: 1;
+    transform: translate3d(0, 4%, 0);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes merge-skill-flash {
+  0% {
+    opacity: 0;
+    transform: scale(0.75);
+  }
+  30% {
+    opacity: 0.95;
+    transform: scale(1.06);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.15);
+  }
+}
+
+@keyframes merge-node-pulse {
+  0%,
+  100% {
+    transform: scale(1);
+    opacity: 0.75;
+  }
+  50% {
+    transform: scale(1.16);
+    opacity: 0.25;
+  }
+}
+
+.animate-merge-shake {
+  animation: merge-invalid-shake 0.28s ease-in-out;
+}
+
+.animate-merge-pop {
+  animation: merge-tile-pop 0.22s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.animate-merge-forge {
+  animation: merge-upgrade-forge 0.34s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.animate-merge-drop {
+  animation: merge-drop-in 0.22s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.animate-merge-skill {
+  animation: merge-skill-flash 0.36s ease-out forwards;
+}
+
+.animate-merge-node-pulse {
+  animation: merge-node-pulse 2.2s ease-in-out infinite;
+}
+
+@keyframes merge-booster-remove {
+  0% {
+    opacity: 1;
+    transform: scale(1) rotate(0deg);
+  }
+  40% {
+    opacity: 1;
+    transform: scale(1.22) rotate(-10deg);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(0.15) rotate(18deg);
+  }
+}
+
+@keyframes merge-booster-promote {
+  0% {
+    opacity: 0.3;
+    transform: translate3d(0, 8px, 0) scale(0.65);
+  }
+  55% {
+    opacity: 1;
+    transform: translate3d(0, -4px, 0) scale(1.2);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+.animate-merge-booster-remove {
+  animation: merge-booster-remove 0.25s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.animate-merge-booster-promote {
+  animation: merge-booster-promote 0.34s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes survival-select-pulse {
+  0%,
+  100% {
+    transform: scale(1);
+    opacity: 0.85;
+  }
+  50% {
+    transform: scale(1.08);
+    opacity: 1;
+  }
+}
+
+@keyframes survival-unit-arrive {
+  0% {
+    opacity: 0.72;
+    transform: translate3d(0, -6px, 0) scale(1.08);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes survival-attack-flash {
+  0% {
+    opacity: 0.95;
+    transform: scale(0.7);
+  }
+  55% {
+    opacity: 0.85;
+    transform: scale(1.22);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.45);
+  }
+}
+
+@keyframes survival-gold-float {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 8px, 0) scale(0.9);
+  }
+  20% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1.04);
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(0, -18px, 0) scale(0.96);
+  }
+}
+
+@keyframes survival-panel-enter {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 8px, 0) scale(0.985);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes survival-recruit-forge {
+  0% {
+    opacity: 0.65;
+    transform: scale(0.92);
+  }
+  55% {
+    opacity: 1;
+    transform: scale(1.04);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes survival-outpost-banner {
+  0% {
+    opacity: 0.95;
+    transform: scale(0.75);
+  }
+  50% {
+    opacity: 0.75;
+    transform: scale(1.35);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.8);
+  }
+}
+
+.animate-survival-select {
+  animation: survival-select-pulse 1.8s ease-in-out infinite;
+}
+
+.animate-survival-arrive {
+  animation: survival-unit-arrive 0.2s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.animate-survival-hit {
+  animation: survival-attack-flash 0.36s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.animate-survival-gold {
+  animation: survival-gold-float 1.15s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.animate-survival-panel {
+  animation: survival-panel-enter 0.2s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.animate-survival-recruit {
+  animation: survival-recruit-forge 0.24s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.animate-survival-capture {
+  animation: survival-outpost-banner 0.65s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes survival-snap-back {
+  0% {
+    transform: translate3d(var(--snap-dx, 0px), var(--snap-dy, 0px), 0) scale(1.16);
+    opacity: 0.96;
+  }
+  100% {
+    transform: translate3d(0px, 0px, 0) scale(1);
+    opacity: 1;
+  }
+}
+
+.animate-survival-snap-back {
+  animation: survival-snap-back 0.2s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
 @media (prefers-reduced-motion: reduce) {
